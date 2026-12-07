@@ -167,6 +167,13 @@
     border-radius: 999px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
     box-shadow: 0 8px 22px rgba(0,0,0,0.22);
   }
+  /* Touch Ripple Effect (low-end friendly) */
+  .ripple-host { position: relative; overflow: hidden; }
+  .touch-ripple {
+    position: absolute; border-radius: 50%; background: rgba(255,255,255,0.38);
+    transform: scale(0); animation: rippleAnim 0.45s ease-out forwards; pointer-events: none;
+  }
+  @keyframes rippleAnim { to { transform: scale(2.8); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   /* 3D Flip Cards */
   .flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 10px; }
@@ -377,7 +384,7 @@
   <div class="intro-box">
     <div class="intro-icon">🧬</div>
     <div class="intro-title">مراجعة العلوم الطبيعية — بكالوريا ع ت</div>
-    <p class="intro-sub">ملخص تفاعلي شامل لـ 4 وحدات (تركيب البروتين، البنية والطفرات، انتقال الشوارد، والإنزيمات) مع منهجية الوزارة وتمارين محلولة.<br>اسحب يميناً أو يساراً للتنقل بين الوحدات!</p>
+    <p class="intro-sub">ملخص تفاعلي شامل لـ 3 وحدات (آليات تركيب البروتين، العلاقة بين البنية والوظيفة، والتحفيز الإنزيمي) وفق منهجية الوزارة مع تمارين محلولة.<br>اسحب يميناً أو يساراً للتنقل بين الوحدات!</p>
     <button class="intro-start-btn" id="startAppBtn" type="button">ابدأ المراجعة 🚀</button>
   </div>
 </div>
@@ -385,11 +392,11 @@
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
-      <h1><span class="dna-spin">🧬</span> بكالوريا علوم تجريبية — المراجعة الشاملة لـ 4 وحدات</h1>
+      <h1><span class="dna-spin">🧬</span> بكالوريا علوم تجريبية — المراجعة الشاملة لـ 3 وحدات</h1>
       <p>وفق منهجية وزارة التربية الوطنية الجزائرية | ملخصات + مخططات + محاكيات + تمارين بالتصحيح</p>
     </div>
     <div class="header-actions">
-      <span class="progress-pill" id="progressPill">التقدم: 0 / 5</span>
+      <span class="progress-pill" id="progressPill">التقدم: 0 / 4</span>
       <button class="btn-icon" id="themeToggle" type="button">🌙 الوضع الليلي</button>
     </div>
   </div>
@@ -400,7 +407,6 @@
     <button class="tab-btn active" data-tab="tab-map" type="button">🗺️ الخريطة والمصطلحات</button>
     <button class="tab-btn" data-tab="tab-u1" type="button">1️⃣ تركيب البروتين</button>
     <button class="tab-btn" data-tab="tab-u2" type="button">2️⃣ البنية والطفرات</button>
-    <button class="tab-btn" data-tab="tab-ions" type="button">⚡ انتقال الشوارد</button>
     <button class="tab-btn" data-tab="tab-u3" type="button">🧪 الإنزيمات</button>
     <button class="tab-btn" data-tab="tab-method" type="button">📝 المنهجية الوزارية</button>
     <button class="tab-btn" data-tab="tab-exo" type="button">✍️ تمارين وكويز</button>
@@ -452,8 +458,8 @@
           <g class="node-clickable" onclick="showMapInfo('func')">
             <rect x="110" y="65" width="165" height="100" rx="14" fill="#b45309"/>
             <text x="192" y="102" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">4. التخصص الوظيفي</text>
-            <text x="192" y="126" text-anchor="middle" fill="#fef3c7" font-size="12">إنزيمات / قنوات شاردية</text>
-            <text x="192" y="146" text-anchor="middle" fill="#fff" font-size="11">الوحدة 3 + الشوارد</text>
+            <text x="192" y="126" text-anchor="middle" fill="#fef3c7" font-size="12">التحفيز الإنزيمي</text>
+            <text x="192" y="146" text-anchor="middle" fill="#fff" font-size="11">الوحدة 3</text>
           </g>
           <!-- Top Note -->
           <rect x="30" y="8" width="280" height="32" rx="8" fill="#e8f0fe" stroke="#2563eb"/>
@@ -477,8 +483,7 @@
         <button class="btn-pill active" data-cat="all" type="button">الكل</button>
         <button class="btn-pill" data-cat="u1" type="button">تركيب البروتين</button>
         <button class="btn-pill" data-cat="u2" type="button">البنية والطفرات</button>
-        <button class="btn-pill" data-cat="ions" type="button">الشوارد</button>
-        <button class="btn-pill" data-cat="u3" type="button">الإنزيمات</button>
+                <button class="btn-pill" data-cat="u3" type="button">الإنزيمات</button>
       </div>
       <div id="glossaryList" class="grid-2"></div>
     </div>
@@ -494,7 +499,9 @@
     <div class="card">
       <div class="card-title">1. مقر تركيب البروتين والوسيط (ARNm)</div>
       <ul class="clean">
-        <li><strong>مقر التركيب:</strong> يتم تركيب البروتين في <strong>الهيولى</strong> على مستوى <strong>الشبكة الهيولية المحببة (الفعالة)</strong> وبالضبط على مستوى <strong>الريبوزومات</strong> (إثبات بتقنية التصوير الإشعاعي الذاتي باستعمال أحماض أمينية موسومة).</li>
+        <li><strong>مقر التركيب والنضج:</strong> يتم تركيب البروتين في <strong>الهيولى</strong> على مستوى <strong>الشبكة الهيولية المحببة (الفعالة)</strong> وبالضبط على مستوى <strong>الريبوزومات</strong>، ثم ينتقل إلى <strong>جهاز غولجي</strong> أين ينضج (يكتسب بنيته الفراغية الوظيفية) ثم إلى الحويصلات الإفرازية لطرحه خارج الخلية.</li>
+        <li><strong>إماهة الـ ARN:</strong> <strong>الإماهة الكلية</strong> (بـ NaOH وفي حرارة مرتفعة) تعطي: حمض الفوسفوريك + سكر الريبوز + 4 قواعد آزوتية (<span class="formula">A, U, C, G</span>). أما <strong>الإماهة الجزئية</strong> (بإنزيم ARNase) فتعطي نكليوتيدات ريبية.</li>
+        <li><strong>أنواع الـ ARN:</strong> الرسول (<span class="formula">ARNm</span>)، الناقل (<span class="formula">ARNt</span>)، والريبوزومي (<span class="formula">ARNr</span> الذي يدخل في تركيب الريبوزوم).</li>
         <li><strong>دور الـ ARNm:</strong> ينقل نسخة من المعلومة الوراثية من النواة إلى الهيولى، وهو وسيط قصير العمر يتفكك بعد انتهاء الترجمة.</li>
       </ul>
       <div class="table-wrap">
@@ -552,11 +559,14 @@
           <!-- ARNm growing -->
           <path d="M 430 138 L 320 138 Q 260 140 220 175 L 90 175" fill="none" stroke="#dc2626" stroke-width="5"/>
           <text x="150" y="165" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="bold">خيط ARNm (5' ← 3')</text>
+          <!-- Nucleotide Symbols -->
+          <text x="390" y="128" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="bold">T  A  C  G  G  A  C  T  T</text>
+          <text x="390" y="156" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">A  U  G  C  C  U  G  A  A</text>
           <!-- Labels -->
-          <text x="120" y="58" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="bold">سلسلة غير مستنسخة</text>
-          <text x="120" y="128" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="bold">سلسلة مستنسخة (3' ← 5')</text>
+          <text x="120" y="58" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="bold">سلسلة غير مستنسخة (5' → 3')</text>
+          <text x="120" y="128" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="bold">سلسلة مستنسخة (3' → 5')</text>
           <text x="640" y="55" text-anchor="middle" fill="#475569" font-size="12" font-weight="bold">اتجاه الاستنساخ ➔</text>
-          <text x="380" y="195" text-anchor="middle" fill="#475569" font-size="11">رسم تخطيطي وظيفي لآلية الاستنساخ في النواة</text>
+          <text x="380" y="195" text-anchor="middle" fill="#475569" font-size="11">رسم تخطيطي وظيفي لآلية الاستنساخ في النواة (التكامل: A↔U, T↔A, C↔G)</text>
         </svg>
       </div>
     </div>
@@ -576,8 +586,40 @@
             <li><strong>النهاية:</strong> وصول الموقع A إلى إحدى رامزات التوقف (<span class="formula">UAA/UAG/UGA</span>)، انفصال تحت وحدتي الريبوزوم، تحرر السلسلة الببتيدية وقص الحمض الأميني الأول (<span class="formula">Met</span>) في الغالب.</li>
           </ol>
         </li>
+        <li><strong>ملاحظة (بدائيات النوى):</strong> عند بدائيات النوى يمكن أن تبدأ الترجمة قبل نهاية الاستنساخ لغياب الغلاف النووي.</li>
         <li><strong>البوليزوم (متعدد الريبوزوم):</strong> ارتباط عدة ريبوزومات بنفس جزيء <span class="formula">ARNm</span> يسمح بتركيب كمية كبيرة من نفس البروتين في وقت قصير.</li>
       </ul>
+      <div class="svg-box">
+        <svg viewBox="0 0 760 225" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ribosome Large & Small subunits -->
+          <ellipse cx="380" cy="95" rx="145" ry="68" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/>
+          <ellipse cx="380" cy="175" rx="125" ry="28" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+          <text x="565" y="65" fill="#0f766e" font-size="12" font-weight="bold">تحت وحدة كبرى (ARNr + بروتين)</text>
+          <text x="565" y="180" fill="#1d4ed8" font-size="12" font-weight="bold">تحت وحدة صغرى</text>
+          <!-- Sites E, P, A -->
+          <rect x="275" y="62" width="55" height="75" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4"/>
+          <rect x="350" y="62" width="60" height="75" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+          <rect x="430" y="62" width="60" height="75" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+          <text x="302" y="80" text-anchor="middle" fill="#64748b" font-size="12" font-weight="bold">الموقع E</text>
+          <text x="380" y="80" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="bold">الموقع P</text>
+          <text x="460" y="80" text-anchor="middle" fill="#d97706" font-size="12" font-weight="bold">الموقع A</text>
+          <!-- ARNm -->
+          <line x1="80" y1="152" x2="680" y2="152" stroke="#dc2626" stroke-width="5"/>
+          <text x="65" y="156" fill="#dc2626" font-size="12" font-weight="bold">5'</text>
+          <text x="695" y="156" fill="#dc2626" font-size="12" font-weight="bold">3'</text>
+          <text x="380" y="166" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="bold">AUG   CCU   GAA   GCU   UAA (ARNm)</text>
+          <!-- ARNt in P & A -->
+          <rect x="366" y="95" width="28" height="40" rx="6" fill="#0f766e"/>
+          <text x="380" y="120" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">ARNt1</text>
+          <rect x="446" y="95" width="28" height="40" rx="6" fill="#d97706"/>
+          <text x="460" y="120" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">ARNt2</text>
+          <!-- Polypeptide chain -->
+          <circle cx="380" cy="45" r="9" fill="#7c3aed"/><circle cx="358" cy="33" r="9" fill="#2563eb"/><circle cx="334" cy="28" r="9" fill="#16a34a"/>
+          <text x="240" y="32" fill="#7c3aed" font-size="12" font-weight="bold">تطاول السلسلة الببتيدية</text>
+          <text x="160" y="195" fill="#475569" font-size="12" font-weight="bold">اتجاه حركة الريبوزوم ➔ (5' → 3')</text>
+        </svg>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;"><strong>رسم تخطيطي وظيفي:</strong> بنية الريبوزوم ومراحل الترجمة (الموقع P و A، الرامزة المضادة، وتطاول السلسلة).</p>
+      </div>
     </div>
 
     <div class="card">
@@ -599,6 +641,11 @@
     <div class="unit-done-bar">
       <span><strong>الوحدة 2:</strong> العلاقة بين بنية ووظيفة البروتين + الطفرات</span>
       <button class="btn-pill done-toggle" data-unit="u2" type="button">☐ تحديد كمراجَع</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💻 دور برنامج راستوب (Rastop) في دراسة البنية</div>
+      <p>يُستعمل برنامج <strong>Rastop</strong> لإظهار البنية الفراغية للبروتينات وتغيير نماذج العرض (شريط، كرات، عود...)، مما يسمح بـ: تحديد عدد وتتابع الأحماض الأمينية، تحديد البنيات الثانوية (<span class="formula">α</span> و <span class="formula">β</span>) ومناطق الانعطاف، إبراز الجذور الجانبية، وتحديد الموقع الفعال للإنزيمات.</p>
     </div>
 
     <div class="card">
@@ -657,6 +704,27 @@
         <button class="btn-pill" data-bond="hydro" type="button">التجاذبات الكارهة للماء</button>
       </div>
       <div id="bondInfo" class="callout"></div>
+      <div class="svg-box">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Folded polypeptide backbone -->
+          <path d="M 70 110 C 130 25, 220 25, 260 110 C 300 185, 410 185, 450 95 C 490 25, 610 35, 680 115" fill="none" stroke="#0f766e" stroke-width="6"/>
+          <!-- Disulfide bridge S-S -->
+          <line x1="175" y1="48" x2="175" y2="122" stroke="#dc2626" stroke-width="3"/>
+          <rect x="148" y="74" width="54" height="22" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+          <text x="175" y="89" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">S — S</text>
+          <text x="175" y="142" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">جسر كبريتي (Cys)</text>
+          <!-- Ionic bond -->
+          <line x1="355" y1="158" x2="355" y2="95" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="4"/>
+          <text x="355" y="82" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="bold">رابطة شاردية (-COO⁻ ... +H3N-)</text>
+          <!-- Hydrogen bond -->
+          <line x1="510" y1="52" x2="510" y2="115" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="3"/>
+          <text x="510" y="132" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="bold">رابطة هيدروجينية (-OH ... O=C)</text>
+          <!-- Hydrophobic -->
+          <circle cx="620" cy="80" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="620" y="114" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">تجاذب كاره للماء</text>
+          <text x="380" y="190" text-anchor="middle" fill="#475569" font-size="11">رسم تخطيطي للبنية الثالثية والروابط الأربع المساهمة في استقرارها</text>
+        </svg>
+      </div>
     </div>
 
     <div class="card">
@@ -669,17 +737,8 @@
           <br>استبدال قاعدة واحدة في مورثة السلسلة β للهيموغلوبين (<span class="formula">CTC → CAC</span>) يؤدي في الـ ARNm إلى (<span class="formula">GAG → GUG</span>)، فيُستبدل الحمض الأميني رقم 6 (غلوتاميك <span class="formula">Glu</span> محب للماء) بالـ <strong>فالين (<span class="formula">Val</span> كاره للماء)</strong> ← تتشكل مناطق كارهة للماء تتلاصق فيما بينها عند نقص الأكسجين ← تشكل ألياف صلبة تشوه الكرية الحمراء (منجلية).</li>
       </ul>
     </div>
-  </section>
-
-  <!-- ==================== TAB 4: ION TRANSPORT ==================== -->
-  <section id="tab-ions" class="tab-panel">
-    <div class="unit-done-bar">
-      <span><strong>انتقال الشوارد:</strong> الهجرة الكهربائية للأحماض الأمينية + النقل الغشائي العصبي</span>
-      <button class="btn-pill done-toggle" data-unit="ions" type="button">☐ تحديد كمراجَع</button>
-    </div>
-
     <div class="card">
-      <div class="card-title">⚡ القسم أ: انتقال الشوارد في الهجرة الكهربائية (الخاصية الأمفوتيرية)</div>
+      <div class="card-title">4. الخاصية الأمفوتيرية والهجرة الكهربائية للأحماض الأمينية</div>
       <p><strong>الخاصية الأمفوتيرية (الحمقلية):</strong> تسلك الأحماض الأمينية سلوك <strong>قاعدة</strong> في الوسط الحامضي (تكتسب <span class="formula">H+</span> فتصبح موجبة)، وسلوك <strong>حمض</strong> في الوسط القاعدي (تفقد <span class="formula">H+</span> فتصبح سالبة).</p>
       <div class="grid-3" style="margin:10px 0;">
         <div class="callout callout-blue">
@@ -720,66 +779,7 @@
       <div id="epResult" class="svg-box" style="margin-top:10px;"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">🧠 القسم ب: انتقال الشوارد عبر الأغشية العصبية (الاتصال العصبي)</div>
-      <p>تتدخل بروتينات غشائية نوعية في توليد ونقل السيالة العصبية عبر حركات الشوارد (<span class="formula">Na+, K+, Ca2+, Cl-</span>):</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>الطور / الظاهرة</th><th>البروتين المتدخل</th><th>حركة الشوارد</th><th>النتيجة الكهربائية</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>كمون الراحة (-70mV)</strong></td><td>قنوات التسرب (مفتوحة باستمرار) + <strong>مضخة Na+/K+</strong></td><td>دخول Na+ وخروج K+ بالتدرج، والمضخة تخرج <strong>3 Na+</strong> وتدخل <strong>2 K+</strong> (باستهلاك ATP)</td><td>ثبات الاستقطاب (السطح + والداخل -)</td></tr>
-            <tr><td><strong>زوال الاستقطاب</strong></td><td>القنوات <strong>الفولطية للـ Na+</strong></td><td>تدفق داخلي سريع لـ <strong>Na+</strong> حسب تدرج التركيز</td><td>انقلاب الاستقطاب حتى +30mV</td></tr>
-            <tr><td><strong>عودة وفرط الاستقطاب</strong></td><td>القنوات <strong>الفولطية للـ K+</strong></td><td>تدفق خارجي بطيء لـ <strong>K+</strong></td><td>عودة الكمون إلى -70mV ثم فرط خفيف</td></tr>
-            <tr><td><strong>النقل المشبكي (قبل)</strong></td><td>القنوات <strong>الفولطية للـ Ca2+</strong></td><td>دخول <strong>Ca2+</strong> عند وصول كمون العمل</td><td>هجرة الحويصلات وطرح المبلغ العصبي (إطراح خلوي)</td></tr>
-            <tr><td><strong>مشبك تنبيهي (PPSE)</strong></td><td>قنوات <strong>كيميائية للـ Na+</strong> (مثبتة للأستيل كولين)</td><td>دخول شوارد <strong>Na+</strong> إلى الغشاء بعد المشبكي</td><td>زوال استقطاب (توليد كمون عمل إذا بلغ العتبة)</td></tr>
-            <tr><td><strong>مشبك تثبيطي (PPSI)</strong></td><td>قنوات <strong>كيميائية للـ Cl-</strong> (مثبتة للـ GABA)</td><td>دخول شوارد <strong>Cl-</strong> إلى الغشاء بعد المشبكي</td><td>فرط استقطاب (منع توليد كمون عمل)</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="svg-box">
-        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker id="arrI" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L8,3 z" fill="#dc2626"/>
-            </marker>
-            <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L8,3 z" fill="#2563eb"/>
-            </marker>
-          </defs>
-          <!-- Presynaptic -->
-          <path d="M 40 60 L 240 60 Q 320 40 320 110 Q 320 180 240 160 L 40 160" fill="#e6f6f4" stroke="#0f766e" stroke-width="3"/>
-          <text x="160" y="38" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="bold">النهاية قبل المشبكية (وصول كمون العمل)</text>
-          <!-- Ca2+ channel & inward arrow -->
-          <rect x="275" y="45" width="22" height="16" rx="4" fill="#d97706"/>
-          <line x1="286" y1="22" x2="286" y2="75" class="flow-line" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrI)"/>
-          <text x="335" y="30" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="bold">دخول Ca2+</text>
-          <!-- Vesicles -->
-          <circle cx="210" cy="110" r="18" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
-          <circle cx="260" cy="110" r="15" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
-          <text x="210" y="145" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="bold">إطراح خلوي للمبلغ</text>
-          <!-- Neurotransmitter dots -->
-          <circle cx="345" cy="95" r="4" fill="#dc2626"/><circle cx="355" cy="112" r="4" fill="#dc2626"/><circle cx="342" cy="128" r="4" fill="#dc2626"/>
-          <text x="355" y="185" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">الشق المشبكي</text>
-          <!-- Postsynaptic -->
-          <path d="M 720 45 L 430 45 Q 395 45 395 110 Q 395 175 430 175 L 720 175" fill="#e8f0fe" stroke="#2563eb" stroke-width="3"/>
-          <text x="560" y="32" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="bold">العنصر بعد المشبكي</text>
-          <!-- Chemical channels -->
-          <rect x="383" y="80" width="24" height="18" rx="4" fill="#16a34a"/>
-          <line x1="365" y1="89" x2="445" y2="89" class="flow-line" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrB)"/>
-          <text x="530" y="93" text-anchor="middle" fill="#16a34a" font-size="12" font-weight="bold">دخول Na+ ← PPSE (تنبيهي)</text>
-          <rect x="383" y="122" width="24" height="18" rx="4" fill="#7c3aed"/>
-          <line x1="365" y1="131" x2="445" y2="131" class="flow-line" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrB)"/>
-          <text x="530" y="135" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="bold">دخول Cl- ← PPSI (تثبيطي)</text>
-        </svg>
-        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;"><strong>الشكل (2):</strong> آلية النقل المشبكي وحركة الشوارد (دخول Ca2+، طرح المبلغ العصبي، وانفتاح القنوات الكيميائية).</p>
-      </div>
-      <div class="callout callout-blue">
-        <strong>🧠 الإدماج العصبي:</strong> يدمج العصبون المحرك مجموع الكمونات الواردة إليه: <strong>التجميع الفضائي</strong> (وصول تنبيهات من عدة مشابك في نفس الوقت) و<strong>التجميع الزمني</strong> (وصول تنبيهات متتالية من نفس المشبك). إذا بلغت المحصلة العتبة (-50mV) يتولد كمون عمل.
-      </div>
-    </div>
-  </section>
+      </section>
 
   <!-- ==================== TAB 5: UNIT 3 (ENZYMES) ==================== -->
   <section id="tab-u3" class="tab-panel">
@@ -798,6 +798,55 @@
         <li><strong>آلية التكامل المحفز (Induced Fit):</strong> عند اقتراب الركيزة، يغيّر الموقع الفعال شكله الفراغي تغيراً طفيفاً ومؤقتاً ليصبح متكاملاً تماماً مع الركيزة، مما يسمح بوضع المجموعات الكيميائية التحفيزية في الوضعية المناسبة للتفاعل، ثم يعود إلى شكله الأصلي بعد تحرير الناتج:
           <div class="formula-block">E + S ⇌ ES → E + P</div>
         </li>
+        <li><strong>أنواع التفاعلات الإنزيمية:</strong>
+          <br>• <strong>تفاعل التحويل:</strong> <span class="formula">E + S → ES → E + P</span>
+          <br>• <strong>تفاعل التفكيك (الهدم):</strong> <span class="formula">E + S → ES → E + P1 + P2</span>
+          <br>• <strong>تفاعل التركيب (البناء):</strong> <span class="formula">E + S1 + S2 → ES1S2 → E + P</span>
+        </li>
+        <li>
+          <div class="svg-box">
+            <svg viewBox="0 0 760 195" xmlns="http://www.w3.org/2000/svg">
+              <!-- Row 1: Transformation -->
+              <text x="690" y="38" text-anchor="end" fill="#0f766e" font-size="12" font-weight="bold">1. تفاعل تحويلي:</text>
+              <circle cx="520" cy="34" r="16" fill="#14b8a6"/><text x="520" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="490" y="38" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <rect x="455" y="22" width="24" height="24" rx="4" fill="#f59e0b"/><text x="467" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">S</text>
+              <text x="432" y="38" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <rect x="350" y="18" width="65" height="32" rx="10" fill="#0f766e"/><text x="382" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">معقد ES</text>
+              <text x="325" y="38" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <circle cx="290" cy="34" r="16" fill="#14b8a6"/><text x="290" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="260" y="38" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <polygon points="230,18 246,34 230,50 214,34" fill="#dc2626"/><text x="230" y="38" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">P</text>
+
+              <!-- Row 2: Catabolic / Breakdown -->
+              <text x="690" y="96" text-anchor="end" fill="#16a34a" font-size="12" font-weight="bold">2. تفاعل تفكيكي (هدم):</text>
+              <circle cx="520" cy="92" r="16" fill="#22c55e"/><text x="520" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="490" y="96" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <rect x="455" y="80" width="24" height="24" rx="4" fill="#f59e0b"/><text x="467" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">S</text>
+              <text x="432" y="96" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <rect x="350" y="76" width="65" height="32" rx="10" fill="#16a34a"/><text x="382" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">معقد ES</text>
+              <text x="325" y="96" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <circle cx="290" cy="92" r="16" fill="#22c55e"/><text x="290" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="260" y="96" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <circle cx="235" cy="82" r="10" fill="#2563eb"/><text x="235" y="86" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">P1</text>
+              <circle cx="235" cy="105" r="10" fill="#d97706"/><text x="235" y="109" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">P2</text>
+
+              <!-- Row 3: Anabolic / Synthesis -->
+              <text x="690" y="156" text-anchor="end" fill="#7c3aed" font-size="12" font-weight="bold">3. تفاعل تركيبي (بناء):</text>
+              <circle cx="520" cy="152" r="16" fill="#8b5cf6"/><text x="520" y="156" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="490" y="156" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <circle cx="467" cy="142" r="10" fill="#2563eb"/><text x="467" y="146" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">S1</text>
+              <circle cx="467" cy="164" r="10" fill="#ec4899"/><text x="467" y="168" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">S2</text>
+              <text x="432" y="156" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <rect x="345" y="136" width="75" height="32" rx="10" fill="#7c3aed"/><text x="382" y="156" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">ES1S2</text>
+              <text x="320" y="156" fill="#475569" font-size="14" font-weight="bold">➔</text>
+              <circle cx="290" cy="152" r="16" fill="#8b5cf6"/><text x="290" y="156" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">E</text>
+              <text x="260" y="156" fill="#475569" font-size="13" font-weight="bold">+</text>
+              <rect x="218" y="140" width="26" height="24" rx="6" fill="#7c3aed"/><text x="231" y="156" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">P</text>
+            </svg>
+          </div>
+        </li>
+        <li><strong>العامل المساعد:</strong> يتطلب نشاط بعض الإنزيمات الارتباط بعامل مساعد، إما مادة عضوية غير بروتينية (<strong>مرافق الإنزيم</strong>) أو شاردة معدنية (مثل <span class="formula">Fe2+</span>، <span class="formula">Mg2+</span>).</li>
       </ul>
     </div>
 
@@ -890,11 +939,14 @@
         <li><strong>الخاتمة (0.25 – 0.5 ن):</strong> خلاصة مركزة تجيب باختصار عن المشكل العلمي المطروح.</li>
       </ul>
 
-      <p class="sub-title">📄 3 نماذج نصوص علمية جاهزة للمراجعة (انقر للعرض):</p>
+      <p class="sub-title">📄 5 نصوص علمية ملخصة ومعتمدة للوحدات الثلاث (انقر للعرض):</p>
       <div class="btn-group" id="essayBtns">
-        <button class="btn-pill active" data-essay="e1" type="button">نموذج 1: آلية التعبير المورثي</button>
-        <button class="btn-pill" data-essay="e2" type="button">نموذج 2: العلاقة بين البنية والوظيفة</button>
-        <button class="btn-pill" data-essay="e3" type="button">نموذج 3: آلية عمل الإنزيم وتأثير pH</button>
+        <button class="btn-pill active" data-essay="e1" type="button">1. آلية الاستنساخ</button>
+        <button class="btn-pill" data-essay="e2" type="button">2. آلية الترجمة</button>
+        <button class="btn-pill" data-essay="e3" type="button">3. البنية والوظيفة والطفرات</button>
+        <button class="btn-pill" data-essay="e4" type="button">4. الإنزيمات (الحرارة والـ pH)</button>
+        <button class="btn-pill" data-essay="e5" type="button">5. المثبطات الإنزيمية</button>
+
       </div>
       <div id="essayBox" class="callout callout-blue" style="white-space: pre-line;"></div>
     </div>
@@ -904,6 +956,31 @@
       <div class="grid-2">
         <div class="callout"><strong>الرسم التخطيطي الوظيفي:</strong> يوضح آلية عمل وتدخل العناصر (أسهم الحركة والتفاعلات)، داخل إطار، عنوان في الأسفل، وبيانات مرتبة أفقياً على الجانبين.</div>
         <div class="callout callout-warn"><strong>الرسم التخطيطي التفسيري:</strong> يوضح التفسير الجزيئي الدقيق لظاهرة ما (مثل تشكل المعقد ES أو الروابط في الموقع الفعال عند تغير الـ pH).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 كيفية التعامل مع تمارين كل وحدة (دليل الحل السريع)</div>
+      <div class="grid-2">
+        <div class="callout">
+          <strong>1️⃣ تمارين تركيب البروتين (الوحدة 1):</strong><br>
+          • <strong>وثيقة إشعاع / بوليزوم:</strong> اربط الإشعاع بالمقر (النواة = استنساخ، الهيولى = ترجمة) وبظهور الـ ARNm الوسيط.<br>
+          • <strong>مقارنة تتابع (Anagène):</strong> قارن بين السلسلة المستنسخة (تبدأ بـ TAC) والـ ARNm (يبدأ بـ AUG)، حدّد موقع الطفرة ونوعها (صامتة / معبرة / توقف / إزاحة) ثم اربطها بتغير البنية.<br>
+          • <strong>مضاد حيوي / مثبط:</strong> قارن كمية الـ ARNm مع كمية البروتين لتحدد هل التثبيط يستهدف الاستنساخ (ينخفض ARNm) أم الترجمة (ARNm عادي والبروتين منعدم).
+        </div>
+        <div class="callout callout-blue">
+          <strong>2️⃣ تمارين البنية والوظيفة والطفرات (الوحدة 2):</strong><br>
+          • <strong>الهجرة الكهربائية:</strong> احسب أو قارن <span class="formula">pH</span> مع <span class="formula">pHi</span> أولاً، حدّد الشحنة الإجمالية (+ أو - أو 0) ثم اتجاه الهجرة (نحو القطب المخالف في الإشارة).<br>
+          • <strong>نموذج ثلاثي الأبعاد / أنفينسن:</strong> ابحث عن الروابط المنكسرة (شاردية بالـ pH، هيدروجينية بالحرارة/اليوريا، كبريتية بالمركابتوإيثانول) واربطها بفقدان الانطواء.<br>
+          • <strong>الطفرة:</strong> اذكر دائماً: تغير النكليوتيدة ← تغير الرامزة ← تغير الحمض الأميني (وميزاته مثل محب/كاره للماء) ← تغير الروابط ← تغير البنية ← فقدان الوظيفة.
+        </div>
+        <div class="callout callout-warn">
+          <strong>3️⃣ تمارين الإنزيمات (الوحدة 3):</strong><br>
+          • <strong>منحنى التشبع <span class="formula">Vi = f([S])</span>:</strong> في التراكيز الضعيفة (زيادة التصادمات وتشكل ES)، في التراكيز العالية (ثبات عند Vmax لتشبع جميع المواقع الفعالة).<br>
+          • <strong>تأثير pH / حرارة:</strong> في الـ pH ركّز على "تغير الحالة الشاردية لجذور الموقع الفعال ومنع تشكل الروابط الانتقالية"؛ في الحرارة العالية ركّز على "تكسير الروابط الضعيفة وتخرب البنية بشكل غير عكوس".<br>
+          • <strong>المثبطات:</strong> قارن <span class="formula">Vmax</span> عند تراكيز عالية من [S]: إذا عادت لـ Vmax = <strong>تنافسي</strong>، وإذا بقيت منخفضة = <strong>لاتنافسي</strong>.
+        </div>
+
       </div>
     </div>
   </section>
@@ -969,20 +1046,6 @@
         </div>
       </div>
     
-      <!-- Exercise 4 -->
-      <div class="quiz-q">
-        <span class="badge badge-blue">التمرين 4 — استدلال علمي (انتقال الشوارد والمشبك)</span>
-        <p style="margin-top:8px;"><strong>المعطيات:</strong> نُحفّز ليفاً عصبياً قبل مشبكي في وجود مادة <span class="formula">Tétrodotoxine (TTX)</span> التي تغلق القنوات الفولطية للـ <span class="formula">Na+</span>، وفي تجربة ثانية نضع مشبكاً في وسط خالٍ من شوارد <span class="formula">Ca2+</span> ونحفز العصبون قبل المشبكي.</p>
-        <ol class="clean">
-          <li>فسّر عدم تسجيل كمون عمل في التجربة الأولى رغم التنبيه الفعال. (1.5 ن)</li>
-          <li>فسّر عدم تسجيل كمون بعد مشبكي (PPSE) في التجربة الثانية عند غياب <span class="formula">Ca2+</span>. (1.5 ن)</li>
-        </ol>
-        <button class="btn-action toggle-sol" data-target="sol4" type="button">👁️ إظهار الحل النموذجي</button>
-        <div id="sol4" class="solution-box">
-          <strong>1. التجربة الأولى (TTX):</strong> تغلق مادة TTX القنوات الفولطية للـ <span class="formula">Na+</span>، مما يمنع التدفق الداخلي السريع لشوارد <span class="formula">Na+</span> وبالتالي عدم حدوث زوال الاستقطاب وعدم تولد كمون عمل. (1.5 ن)<br>
-          <strong>2. التجربة الثانية (غياب Ca2+):</strong> رغم وصول كمون العمل للزر المشبكي، إلا أن غياب <span class="formula">Ca2+</span> يمنع دخولها عبر القنوات الفولطية لـ <span class="formula">Ca2+</span>، فلا تهاجر الحويصلات المشبكية ولا يُطرح المبلغ العصبي في الشق المشبكي، فلا تنفتح القنوات الكيميائية للـ <span class="formula">Na+</span> ولا يتولد PPSE. (1.5 ن)
-        </div>
-      </div>
     </div>
 
     <div class="card">
@@ -1049,7 +1112,7 @@ const mapDetails = {
   dna: '<strong>1. المورثة (ADN):</strong> قطعة من الـ ADN تحمل معلومة وراثية مشفرة بتتابع نكليوتيدي محدد. تبقى محمية داخل النواة وتُستنسخ منها نسخة (ARNm).',
   synth: '<strong>2. الاستنساخ والترجمة (الوحدة 1):</strong> يتم استنساخ الـ ADN إلى ARNm في النواة، ثم يُترجم الـ ARNm في الهيولى على مستوى الريبوزومات إلى سلسلة ببتيدية بتتابع محدد من الأحماض الأمينية.',
   struct: '<strong>3. البنية الفراغية والطفرات (الوحدة 2):</strong> تلتف السلسلة الببتيدية وتستقر بروابط كيميائية (ببتيدية، هيدروجينية، شاردية، كبريتية، كارهة للماء) لتكتسب بنية فراغية محددة. أي طفرة تغير تسلسل الأحماض الأمينية قد تغير البنية وتُفقد الوظيفة.',
-  func: '<strong>4. التخصص الوظيفي (الوحدة 3 + الشوارد):</strong> البنية الفراغية الدقيقة تسمح للبروتين بالعمل كـ <strong>إنزيم</strong> (موقع فعال متكامل مع الركيزة) أو كـ <strong>قناة غشائية/مضخة</strong> تنقل الشوارد (Na+, K+, Ca2+, Cl-) عبر الأغشية.'
+  func: '<strong>4. التخصص الوظيفي (الوحدة 3):</strong> البنية الفراغية الدقيقة تسمح للبروتين بالعمل كـ <strong>إنزيم</strong> (موقع فعال متكامل مع الركيزة) أو كـ <strong>قناة غشائية/مضخة</strong> تنقل الشوارد (Na+, K+, Ca2+, Cl-) عبر الأغشية.'
 };
 function showMapInfo(key) {
   document.getElementById('mapInfoBox').innerHTML = mapDetails[key] || '';
@@ -1064,15 +1127,15 @@ const glossaryData = [
   { term: 'البوليزوم (متعدد الريبوزوم)', cat: 'u1', def: 'ارتباط عدة ريبوزومات بنفس خيط ARNm لترجمته في آن واحد وإنتاج كمية كبيرة من نفس البروتين.' },
   { term: 'الطفرة الصامتة', cat: 'u2', def: 'تغير نكليوتيدي في المورثة ينتج عنه رامزة جديدة تشفر لنفس الحمض الأميني (بفضل خاصية الترادف) دون تغيير البروتين.' },
   { term: 'الطفرة المعبرة (المغلوطة)', cat: 'u2', def: 'تغير نكليوتيدي يؤدي إلى استبدال حمض أميني بآخر مختلف، مما قد يغير البنية الفراغية والوظيفة (مثل HbS).' },
-  { term: 'الخاصية الأمفوتيرية (الحمقلية)', cat: 'ions', def: 'قدرة الحمض الأميني على سلوك سلوك حمض في الوسط القاعدي (يفقد H+) وسلوك قاعدة في الوسط الحامضي (يكتسب H+).' },
-  { term: 'نقطة التعادل الكهربائي (pHi)', cat: 'ions', def: 'درجة الحموضة التي تكون عندها الشحنة الإجمالية للحمض الأميني معدومة (أيون ثنائي القطب) فلا يهاجر كهربائياً.' },
+  { term: 'الخاصية الأمفوتيرية (الحمقلية)', cat: 'u2', def: 'قدرة الحمض الأميني على سلوك سلوك حمض في الوسط القاعدي (يفقد H+) وسلوك قاعدة في الوسط الحامضي (يكتسب H+).' },
+  { term: 'نقطة التعادل الكهربائي (pHi)', cat: 'u2', def: 'درجة الحموضة التي تكون عندها الشحنة الإجمالية للحمض الأميني معدومة (أيون ثنائي القطب) فلا يهاجر كهربائياً.' },
   { term: 'الجسر ثنائي الكبريتيد (S-S)', cat: 'u2', def: 'رابطة تساهمية قوية تنشأ بين جذري حمضين أمينيين من نوع سيستين (Cys) وتساهم في استقرار البنية الثالثية.' },
   { term: 'الموقع الفعال', cat: 'u3', def: 'جيب أو تجويف في البنية الفراغية للإنزيم يتكون من موقع التثبيت وموقع التحفيز، مسؤول عن الارتباط النوعي بالركيزة.' },
   { term: 'التكامل المحفز', cat: 'u3', def: 'تغير مؤقت في الشكل الفراغي للموقع الفعال عند اقتراب الركيزة ليصبح متكاملاً معها ويحدث التفاعل.' },
   { term: 'المثبط التنافسي', cat: 'u3', def: 'جزيئة تشبه الركيزة، تنافسها على الموقع الفعال للإنزيم، ويزول تأثيرها برفع تركيز الركيزة [S].' },
   { term: 'المثبط اللاتنافسي', cat: 'u3', def: 'جزيئة ترتبط بموقع آخر غير الموقع الفعال فتغير شكله، ولا يزول تأثيرها برفع تركيز الركيزة.' },
-  { term: 'مضخة Na+/K+', cat: 'ions', def: 'بروتين غشائي ينقل 3 شوارد Na+ للخارج و2 شوارد K+ للداخل عكس تدرج التركيز باستهلاك ATP للحفاظ على كمون الراحة.' },
-  { term: 'القناة الفولطية', cat: 'ions', def: 'بروتين غشائي ينفتح استجابة لتغير الكمون الغشائي (تجاوز العتبة) ويسمح بمرور شوارد نوعية حسب تدرج التركيز.' }
+  { term: 'برنامج راستوب (Rastop)', cat: 'u2', def: 'برنامج محاكاة متخصص في عرض البنية الفراغية للبروتينات وتحديد بنيات α وβ والموقع الفعال.' },
+  { term: 'العامل المساعد', cat: 'u3', def: 'مادة عضوية غير بروتينية (مرافق الإنزيم) أو شاردة معدنية (Fe2+, Mg2+) ضرورية لنشاط بعض الإنزيمات.' }
 ];
 let currentGlossCat = 'all';
 function renderGlossary() {
@@ -1274,37 +1337,70 @@ renderEnzChart('temp');
 
 // ========== MODEL ESSAYS (TAB 6) ==========
 const essays = {
-  e1: `المقدمة: يتم تركيب البروتين في الخلايا الحية انطلاقاً من المعلومة الوراثية المحمولة على الـ ADN في النواة وفق آليتين متكاملتين هما الاستنساخ والترجمة. فكيف تتم آلية التعبير المورثي لتركيب البروتين؟
+  e1: `المقدمة: يُعبَّر عن المعلومة الوراثية بتركيب البروتين انطلاقاً من الـ ADN، وتُعد عملية الاستنساخ أولى مراحله في النواة. فما هي آلية الاستنساخ؟
 
 العرض:
-1. الاستنساخ (في النواة): يتعرف إنزيم ARN بوليميراز على بداية المورثة، يفتح سلسلتي الـ ADN ويقرأ السلسلة المستنسخة (3'→5') ليربط النكليوتيدات الريببية الحرة وفق قاعدة التكامل (A↔U, T↔A, C↔G) باستهلاك ATP، مشكلاً خيط ARNm ينتقل إلى الهيولى عبر الثقوب النووية.
-2. تنشيط الأحماض الأمينية (في الهيولى): يرتبط كل حمض أميني بـ ARNt الموافق له بواسطة إنزيم نوعي وباستهلاك ATP.
-3. الترجمة (في الهيولى على مستوى الريبوزوم):
-- البداية: تثبت تحت الوحدة الصغرى على ARNm، تموضع ARNt الحامل للميثيونين على رامزة البداية AUG، والتحام تحت الوحدة الكبرى.
-- الاستطالة: دخول ARNt الموالي في الموقع A، تشكل رابطة ببتيدية بين الحمضين الأمينيين، وتنقل الريبوزوم برامزة واحدة.
-- النهاية: وصول الموقع A لرامزة التوقف (UAA/UAG/UGA)، انفصال تحت وحدتي الريبوزوم وتحرر السلسلة الببتيدية.
+• البداية: يرتبط إنزيم ARN بوليميراز ببداية المورثة، يكسر الروابط الهيدروجينية لفتح سلسلتي الـ ADN، ويبدأ بقراءة السلسلة المستنسخة (3'→5').
+• الاستطالة: ينتقل الإنزيم ويربط النكليوتيدات الريببية الحرة وفق قاعدة التكامل (A↔U, T↔A, C↔G) باستهلاك ATP، لبناء خيط ARNm في الاتجاه (5'→3').
+• النهاية: عند بلوغ نهاية المورثة، ينفصل الإنزيم، يتحرر خيط ARNm ويغادر النواة عبر الثقوب النووية نحو الهيولى، وتلتحم سلسلتي الـ ADN.
 
-الخاتمة: وهكذا تترجم المعلومة الوراثية من تتابع نكليوتيدي في الـ ADN إلى تتابع أحماض أمينية في البروتين يحدد بنيته ووظيفته.`,
+الخاتمة: يسمح الاستنساخ بتصنيع نسخة حاملة للمعلومة الوراثية (ARNm) جاهزة للترجمة في الهيولى.`,
 
-  e2: `المقدمة: تؤدي البروتينات وظائف حيوية متنوعة بفضل بنيتها الفراغية النوعية. فما هي العلاقة بين البنية الفراغية للبروتين وتخصصه الوظيفي؟
+  e2: `المقدمة: يتم تحويل الرسالة النووية (ARNm) إلى سلسلة ببتيدية في الهيولى عبر عملية الترجمة. فكيف تتم آلية الترجمة؟
 
 العرض:
-- يتحدد البروتين وراثياً بعدد ونوع وترتيب محدد من الأحماض الأمينية (البنية الأولية) المرتبطة بروابط ببتيدية.
-- تلتف السلسلة إلى بنيات ثانوية (α وβ) بفضل الروابط الهيدروجينية، ثم تنطوي لتكتسب بنية ثالثية (أو رابعية) مستقرة بفضل روابط تنشأ بين الجذور R في مواضع محددة (جسور كبريتية، شاردية، هيدروجينية، وتجاذبات كارهة للماء).
-- تسمح هذه البنية الفراغية بتقارب أحماض أمينية متباعدة لتشكيل موقع فعال أو موقع ارتباط نوعي.
-- أي طفرة تغير تسلسل الأحماض الأمينية، أو تغير في الحرارة/الـ pH يكسر الروابط المثبتة، يؤدي إلى تغير البنية الفراغية وفقدان الوظيفة.
+• تنشيط الأحماض الأمينية: يربط إنزيم نوعي كل حمض أميني بالـ ARNt الموافق له باستهلاك ATP.
+• البداية: تتثبت تحت الوحدة الصغرى للريبوزوم على ARNm، يتموضع ARNt الأول (Met) على رامزة البداية AUG، ثم تلتحم تحت الوحدة الكبرى (الموقع P مشغول بـ Met-ARNt والموقع A شاغر).
+• الاستطالة: يدخل ARNt2 في الموقع A، تتشكل رابطة ببتيدية بين الحمضين، ينفصل ARNt1، وينتقل الريبوزوم برامزة واحدة (5'→3') لتتكرر العملية.
+• النهاية: عند وصول الموقع A لرامزة توقف (UAA/UAG/UGA)، تنفصل تحت وحدتي الريبوزوم، وتتحرر السلسلة الببتيدية مع قص الميثيونين الأول غالباً.
 
-الخاتمة: يتوقف التخصص الوظيفي للبروتين على الحفاظ على بنيته الفراغية الطبيعية المحددة وراثياً.`,
+الخاتمة: تترجم الرامزات إلى تتابع دقيق من الأحماض الأمينية يشكّل البنية الأولية للبروتين.`,
 
-  e3: `المقدمة: الإنزيمات وسائط حيوية بروتينية تسرّع التفاعلات، غير أن نشاطها يتأثر بعوامل الوسط كدرجة الـ pH. فما هي آلية عمل الإنزيم وكيف يؤثر الـ pH على نشاطه؟
+  e3: `المقدمة: تكتسب البروتينات تخصصها الوظيفي بفضل بنيتها الفراغية المحددة وراثياً، وقد تتأثر هذه البنية بالطفرات. فما هي العلاقة بين المورثة والبنية والوظيفة؟
 
 العرض:
-- يعمل الإنزيم بفضل موقعه الفعال الذي يتكامل فراغياً مع الركيزة تكاملاً محفزاً؛ فعند اقتراب الركيزة يتغير شكل الموقع الفعال مؤقتاً لتتشكل روابط انتقالية في موقع التثبيت وتُحفّز الركيزة في موقع التحفيز لتتحول إلى ناتج (E+S ⇌ ES → E+P).
-- تتأثر الحالة الشاردية للمجموعات الجانبية الحرة (R) للأحماض الأمينية في الموقع الفعال والركيزة بدرجة الـ pH.
-- عند الـ pH الأمثل تكون الشحنات مثالية لتشكل الروابط الانتقالية فيبلغ النشاط أقصاه.
-- عند تغير الـ pH (نقصاناً أو زيادة) تتغير الشحنات الكهربائية فيفقد الموقع الفعال قدرته على تثبيت الركيزة ولا يتشكل المعقد ES، مما يخفض سرعة التفاعل (وقد يتخرب الإنزيم في القيم المتطرفة).
+• يحدد تتابع النكليوتيدات في المورثة نوع وعدد وترتيب الأحماض الأمينية في السلسلة الببتيدية (البنية الأولية).
+• تلتف السلسلة إلى بنيات ثانوية (α وβ) بروابط هيدروجينية، ثم تنطوي إلى بنية ثالثية مستقرة بروابط بين الجذور R (جسور كبريتية، شاردية، هيدروجينية، وكارهة للماء).
+• هذه البنية تقرّب أحماضاً أمينية متباعدة لتشكيل موقع وظيفي نوعي.
+• عند حدوث طفرة تغير حمضاً أمينياً في موضع حساس، تتغير الروابط فينحرف الانطواء الفراغي ويفقد البروتين وظيفته (مثل HbS في فقر الدم المنجلي).
 
-الخاتمة: يرتبط النشاط الإنزيمي بالتكامل البنيوي والشحني في الموقع الفعال عند درجة pH مثلى.`
+الخاتمة: يتوقف التخصص الوظيفي للبروتين على سلامة المورثة التي تحدد بنيته الفراغية.`,
+
+  e4: `المقدمة: الإنزيمات وسائط حيوية بروتينية يتوقف نشاطها على سلامة موقعها الفعال، غير أنها تتأثر بعوامل الوسط كالحرارة والـ pH. فكيف يؤثران على النشاط الإنزيمي؟
+
+العرض:
+• يعمل الإنزيم بتكامل محفز مع الركيزة في الموقع الفعال لتشكيل المعقد (ES) وتحرير الناتج (P).
+• درجة الحرارة: عند الحرارة المثلى (~37°C) تبلغ التصادمات والنشاط أقصاه؛ تنخفض السرعة في البرودة (عكوس)، بينما الحرارة المرتفعة تكسر الروابط الضعيفة وتخرب البنية الفراغية نهائياً (غير عكوس).
+• درجة الـ pH: تغير الحالة الشاردية للجذور الحرة (R) للأحماض الأمينية في الموقع الفعال؛ عند pH غير مناسب تتنافر أو لا تتشكل الروابط الانتقالية مع الركيزة فيتوقف تشكل المعقد ES.
+
+الخاتمة: يرتبط النشاط الإنزيمي الأمثل بالحفاظ على البنية الفراغية والشحنات المناسبة للموقع الفعال.`,
+
+  e5: `المقدمة: قد يتعرض النشاط الإنزيمي للتثبيط بفعل جزيئات كيميائية نوعية تُعرف بالمثبطات. فما هي آلية تأثير المثبطات التنافسية واللاتنافسية على الإنزيم؟
+
+العرض:
+• المثبط التنافسي: يمتلك بنية فراغية مشابهة لبنية الركيزة (S)، فينافسها على الارتباط بالموقع الفعال للإنزيم مانعاً تشكل المعقد (ES)، ويزول هذا التثبيط عند رفع تركيز الركيزة [S] فتبلغ السرعة القيمة الأعظمية Vmax.
+• المثبط اللاتنافسي: يرتبط بموقع آخر غير الموقع الفعال في الإنزيم، مما يُحدث تغييراً في الشكل الفراغي للموقع الفعال فلا يتكامل مع الركيزة، ولا يزول تأثيره مهما ارتفع تركيز الركيزة فتبقى Vmax منخفضة.
+
+الخاتمة: يؤثر المثبط التنافسي على ألفة الإنزيم للركيزة دون Vmax، بينما يخفض المثبط اللاتنافسي السرعة القصوى للنشاط.`,
+
+  e5: `المقدمة: تتولى بروتينات غشائية نوعية تنظيم حركة الشوارد عبر غشاء الليف العصبي لتوليد كموني الراحة والعمل. فما هو دورها في ذلك؟
+
+العرض:
+• في كمون الراحة (-70mV): تحافظ قنوات التسرب (المفتوحة باستمرار لـ K+ وNa+) ومضخة Na+/K+ (التي تخرج 3 Na+ وتدخل 2 K+ باستهلاك ATP) على ثبات التوزع المتباين للشوارد.
+• عند التنبيه الفعال: تنفتح القنوات الفولطية للـ Na+ فيتدفق Na+ للداخل مسبباً زوال الاستقطاب (+30mV).
+• تنغلق بعدها قنوات Na+ وتنفتح القنوات الفولطية للـ K+ فيخرج K+ مسبباً عودة الاستقطاب وفرطه، ثم تتدخل المضخة لاستعادة التوازن الأصلي.
+
+الخاتمة: يعتمد النشاط الكهربائي للعصبون على التناوب الدقيق لانفتاح القنوات الشاردية الغشائية وعمل المضخة.`,
+
+  e6: `المقدمة: تنتقل الرسالة العصبية من خلية لأخرى عبر المشابك الكيميائية بتدخل بروتينات غشائية وشوارد محددة. فما هي آلية النقل المشبكي؟
+
+العرض:
+• عند وصول كمون العمل للزر قبل المشبكي، تنفتح القنوات الفولطية للـ Ca2+ فتدخل شوارد Ca2+ إلى الهيولى.
+• يحفز Ca2+ هجرة الحويصلات المشبكية والتحامها بالغشاء لطرح المبلغ العصبي في الشق المشبكي بالإطراح الخلوي.
+• يثبت المبلغ العصبي على مستقبلاته القنوية في الغشاء بعد المشبكي فتتفتح: دخول Na+ يولد زوال استقطاب (مشبك تنبيهي PPSE)، بينما دخول Cl- يولد فرط استقطاب (مشبك تثبيطي PPSI).
+• أخيراً يُفكك المبلغ العصبي إنزيمياً ويُعاد امتصاصه ليعود الغشاء لحالة الراحة.
+
+الخاتمة: يتم النقل المشبكي بتشفير كيميائي تحكمه القنوات الفولطية للـ Ca2+ والقنوات الكيميائية للشوارد.`
 };
 function renderEssay(k) {
   document.getElementById('essayBox').textContent = essays[k];
@@ -1336,9 +1432,9 @@ const quizQuestions = [
   { q: '5. أي نوع من الروابط يتأثر بشكل مباشر بتغير درجة الـ pH؟', opts: ["الروابط الببتيدية", "الجسور ثنائية الكبريتيد", "الروابط الشاردية"], ans: 2, exp: "تغير الـ pH يغير الحالة الشاردية للجذور الحامضية والقاعدية فيكسر أو يمنع الروابط الشاردية." },
   { q: '6. في الهجرة الكهربائية، إذا كان pH الوسط أصغر من pHi (pH < pHi)، فإن الحمض الأميني:', opts: ["يهاجر نحو القطب السالب (-)", "يهاجر نحو القطب الموجب (+)", "يبقى في المنتصف"], ans: 0, exp: "الوسط حامضي فيكتسب H+ ويصبح موجب الشحنة (+)، لذا ينجذب نحو القطب السالب (-)." },
   { q: '7. ما سبب فقر الدم المنجلي (HbS) على المستوى الجزيئي؟', opts: ["استبدال Val6 بـ Glu6", "استبدال Glu6 بـ Val6", "حذف السلسلة β"], ans: 1, exp: "يُستبدل الحمض الأميني المحب للماء Glu6 بحمض أميني كاره للماء Val6." },
-  { q: '8. ما الدور الأساسي لمضخة Na+/K+ في الليف العصبي؟', opts: ["توليد زوال الاستقطاب", "الحفاظ على كمون الراحة (-70mV)", "طرح المبلغ العصبي"], ans: 1, exp: "تخرج 3 Na+ وتدخل 2 K+ باستهلاك ATP للحفاظ على التوزع غير المتساوي للشوارد أثناء الراحة." },
-  { q: '9. يعود زوال الاستقطاب في كمون العمل إلى:', opts: ["خروج شوارد K+ عبر القنوات الفولطية", "دخول شوارد Na+ عبر القنوات الفولطية", "دخول شوارد Cl-"], ans: 1, exp: "انفتاح القنوات الفولطية للـ Na+ يؤدي إلى تدفق داخلي سريع للـ Na+ وزوال الاستقطاب." },
-  { q: '10. تنفتح القنوات الكيميائية في الغشاء بعد المشبكي نتيجة:', opts: ["وصول كمون العمل مباشرة", "تثبت المبلغ العصبي على مستقبلاته", "دخول شوارد Ca2+ للخلية بعد المشبكية"], ans: 1, exp: "تثبت المبلغ العصبي (مثل الأستيل كولين أو GABA) يفتح القنوات الكيميائية." },
+  { q: '8. ماذا ينتج عن الإماهة الكلية لجزيئة الـ ARN باستعمال NaOH؟', opts: ["نكليوتيدات ريبية كاملة", "حمض الفوسفوريك + سكر ريبوز + 4 قواعد آزوتية", "أحماض أمينية"], ans: 1, exp: "الإماهة الكلية تفكك الـ ARN إلى مكوناته الأساسية: حمض فوسفوريك، ريبوز، وA, U, C, G." },
+  { q: '9. أين ينضج البروتين ويكتسب بنيته الفراغية الوظيفية بعد تركيبه على مستوى الريبوزومات؟', opts: ["في النواة", "في جهاز غولجي", "في المتقدرة"], ans: 1, exp: "ينتقل البروتين من الشبكة الهيولية المحببة إلى جهاز غولجي أين ينضج ثم إلى الحويصلات الإفرازية." },
+  { q: '10. عند بدائيات النوى، يمكن أن تبدأ الترجمة قبل انتهاء الاستنساخ بسبب:', opts: ["غياب الريبوزومات", "غياب الغلاف النووي", "عدم وجود ARN بوليميراز"], ans: 1, exp: "لغياب الغلاف النووي عند بدائيات النوى، تتلامس المورثة مباشرة مع الهيولى فتبدأ الترجمة فوراً." },
   { q: '11. في التثبيط التنافسي، عند رفع تركيز الركيزة [S] إلى قيم عالية جداً:', opts: ["تبقى السرعة منخفضة ولا تصل إلى Vmax", "تبلغ السرعة نفس قيمة Vmax العادية", "يتخرب الإنزيم"], ans: 1, exp: "رفع [S] يزيد احتمال ارتباط الركيزة بالموقع الفعال ويزيل التثبيط التنافسي فتبلغ Vmax." },
   { q: '12. في منهجية العلوم الطبيعية، ماذا نكتب في نهاية التحليل (ضمن المسعى الاستنتاجي)؟', opts: ["التفسير المباشر", "الاستنتاج (الحقيقة البيولوجية المستخلصة)", "تعريف الوثيقة"], ans: 1, exp: "المسعى الاستنتاجي ينطلق من تعريف الوثيقة ← التحليل ← الاستنتاج الإجباري." }
 ];
@@ -1448,7 +1544,7 @@ function launchConfetti() {
 // Trigger confetti when user finishes all 5 units or scores high in quiz
 document.querySelectorAll('.done-toggle').forEach(btn => {
   btn.addEventListener('click', () => {
-    if (completedUnits.size === 5) launchConfetti();
+    if (completedUnits.size === 4) launchConfetti();
   });
 });
 const qContainer = document.getElementById('quizContainer');
@@ -1491,6 +1587,22 @@ if (mainEl) {
     }
   }, { passive: true });
 }
+
+// ========== TOUCH RIPPLE FEEDBACK ==========
+document.addEventListener('pointerdown', (e) => {
+  const target = e.target.closest('button, .flip-card');
+  if (!target) return;
+  target.classList.add('ripple-host');
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const span = document.createElement('span');
+  span.className = 'touch-ripple';
+  span.style.width = span.style.height = size + 'px';
+  span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  target.appendChild(span);
+  setTimeout(() => span.remove(), 460);
+});
 </script>
 </body>
 </html>
